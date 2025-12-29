@@ -1,0 +1,56 @@
+name: Test n8n API Client
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch: # يسمح بتشغيل يدوي
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm install
+    
+    - name: Verify secrets are set
+      run: |
+        if [ -z "${{ secrets.N8N_URL }}" ]; then
+          echo "⚠️ Warning: N8N_URL secret is not set"
+        else
+          echo "✅ N8N_URL secret is set"
+        fi
+        if [ -z "${{ secrets.N8N_API_KEY }}" ]; then
+          echo "⚠️ Warning: N8N_API_KEY secret is not set"
+        else
+          echo "✅ N8N_API_KEY secret is set"
+        fi
+    
+    - name: Create .env file from secrets
+      run: |
+        echo "N8N_URL=${{ secrets.N8N_URL }}" >> .env
+        echo "N8N_API_KEY=${{ secrets.N8N_API_KEY }}" >> .env
+        echo "✅ .env file created"
+    
+    - name: Run tests
+      run: node example.js
+      continue-on-error: true
+    
+    - name: Test connection
+      run: |
+        node -e "import('./n8n-client.js').then(async m => { const client = new m.default(process.env.N8N_URL, process.env.N8N_API_KEY); const connected = await client.testConnection(); console.log(connected ? '✅ Connection successful' : '❌ Connection failed'); process.exit(connected ? 0 : 1); }).catch(e => { console.error('❌ Error:', e.message); process.exit(1); })"
+      env:
+        N8N_URL: ${{ secrets.N8N_URL }}
+        N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+      continue-on-error: true

@@ -1,0 +1,22 @@
+{
+  "name": "n8n-api-client",
+  "version": "1.0.0",
+  "description": "مكتبة شاملة للتفاعل مع n8n API",
+  "main": "n8n-client.js",
+  "type": "module",
+  "scripts": {
+    "test": "node example.js"
+  },
+  "keywords": [
+    "n8n",
+    "api",
+    "automation",
+    "workflows"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1"
+  }
+}

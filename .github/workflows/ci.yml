@@ -1,0 +1,43 @@
+name: CI - Continuous Integration
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm install
+    
+    - name: Check for sensitive data
+      run: |
+        echo "🔍 Checking for sensitive data in code..."
+        if grep -r "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9" --include="*.js" --include="*.md" --exclude-dir=node_modules .; then
+          echo "❌ Found sensitive API key in code!"
+          exit 1
+        else
+          echo "✅ No sensitive data found in code"
+        fi
+    
+    - name: Verify .env is in .gitignore
+      run: |
+        if grep -q "\.env" .gitignore; then
+          echo "✅ .env is protected in .gitignore"
+        else
+          echo "❌ .env is not in .gitignore!"
+          exit 1
+        fi
